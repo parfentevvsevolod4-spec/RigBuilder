@@ -18,19 +18,17 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android Build Tools & Platform
-        run: |
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Download Godot 4.8 & Export Templates
         run: |
-          BASE_URL="https://github.com"
-          wget -q "${BASE_URL}/Godot_v4.8-stable_linux.x86_64.zip"
+          URL="https://tuxfamily.org"
+          wget -q "${URL}/Godot_v4.8-stable_linux.x86_64.zip"
           unzip -q Godot_v4.8-stable_linux.x86_64.zip
           chmod +x Godot_v4.8-stable_linux.x86_64
           mkdir -p ~/.local/share/godot/export_templates/4.8.stable
-          wget -q "${BASE_URL}/Godot_v4.8-stable_export_templates.tpz"
+          wget -q "${URL}/Godot_v4.8-stable_export_templates.tpz"
           unzip -q Godot_v4.8-stable_export_templates.tpz -d temp_templates
           mv temp_templates/templates/* ~/.local/share/godot/export_templates/4.8.stable/
 
