@@ -47,14 +47,16 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-          PRESET_NAME=$(grep -m 1 '^name=' export_presets.cfg | cut -d'"' -f2)
-          echo "Found preset name: $PRESET_NAME"
-          mkdir -p build
-          ./Godot_v4.8-stable_linux.x86_64 --headless --verbose --export-debug "$PRESET_NAME" build/RigBuilder.apk
+          PROJ_DIR=$(dirname $(find . -name "project.godot" | head -n 1))
+          echo "Project directory: $PROJ_DIR"
+          PRESET_NAME=$(grep -m 1 'name=' "$PROJ_DIR/export_presets.cfg" | sed -E 's/.*name="([^"]+)".*/\1/')
+          if [ -z "$PRESET_NAME" ]; then PRESET_NAME="Android"; fi
+          echo "Exporting preset: '$PRESET_NAME'"
+          mkdir -p "$PWD/build"
+          ./Godot_v4.8-stable_linux.x86_64 --headless --verbose --path "$PROJ_DIR" --export-debug "$PRESET_NAME" "$PWD/build/RigBuilder.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RigBuilder-Android-APK
           path: build/RigBuilder.apk
-
