@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Configure Keystore & Export APK
+      - name: Configure Keystore, ETC2 & Export APK
         run: |
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
           mkdir -p ~/.config/godot
@@ -47,11 +47,15 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-          PROJ_DIR=$(dirname $(find . -name "project.godot" | head -n 1))
-          echo "Project directory: $PROJ_DIR"
+          PROJ_FILE=$(find . -name "project.godot" | head -n 1)
+          PROJ_DIR=$(dirname "$PROJ_FILE")
+          if grep -q "^\[rendering\]" "$PROJ_FILE"; then
+            sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' "$PROJ_FILE"
+          else
+            printf "\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n" >> "$PROJ_FILE"
+          fi
           PRESET_NAME=$(grep -m 1 'name=' "$PROJ_DIR/export_presets.cfg" | sed -E 's/.*name="([^"]+)".*/\1/')
           if [ -z "$PRESET_NAME" ]; then PRESET_NAME="Android"; fi
-          echo "Exporting preset: '$PRESET_NAME'"
           mkdir -p "$PWD/build"
           ./Godot_v4.8-stable_linux.x86_64 --headless --verbose --path "$PROJ_DIR" --export-debug "$PRESET_NAME" "$PWD/build/RigBuilder.apk"
 
